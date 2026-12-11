@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server"
-import { anthropic } from "@ai-sdk/anthropic"
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import {
   APICallError,
   convertToModelMessages,
@@ -8,23 +8,24 @@ import {
 } from "ai"
 
 const maxMessages = 50
+const modelId = process.env.OLLAMA_MODEL ?? "qwen3:4b"
+const ollama = createOpenAICompatible({
+  name: "ollama",
+  baseURL: process.env.OLLAMA_BASE_URL ?? "http://localhost:11434/v1",
+})
 
 function getStreamErrorMessage(error: unknown) {
   if (APICallError.isInstance(error)) {
-    if (error.statusCode === 401 || error.statusCode === 403) {
-      return "The AI provider rejected its API key. Check ANTHROPIC_API_KEY and restart the server."
-    }
-
-    if (error.statusCode === 429) {
-      return "The AI provider is rate-limited or out of credits. Check your Anthropic account."
-    }
-
     if (error.statusCode === 404) {
-      return "The configured AI model is unavailable for this API key."
+      return `Ollama does not have the "${modelId}" model yet. Run "ollama pull ${modelId}" and try again.`
+    }
+
+    if (error.statusCode === 401 || error.statusCode === 403) {
+      return "The Ollama server refused the request. Check that OLLAMA_BASE_URL points to a local Ollama server."
     }
   }
 
-  return "The AI provider could not complete the request. Please try again."
+  return "Could not reach Ollama. Start Ollama and check OLLAMA_BASE_URL."
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -90,15 +91,8 @@ export async function POST(request: Request) {
     )
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return Response.json(
-      { error: "Anthropic is not configured on the server." },
-      { status: 503 }
-    )
-  }
-
   const result = streamText({
-    model: anthropic("claude-sonnet-4-5"),
+    model: ollama(modelId),
     system:
       "You are Playgen, a concise assistant that helps users design and refine video game ideas. Ask a clarifying question when it would help.",
     messages: await convertToModelMessages(messages),
