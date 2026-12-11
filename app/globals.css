@@ -176,8 +176,7 @@ body {
   background: #ff8b5e;
 }
 
-[data-part="send-button"]:focus-visible,
-[data-part="suggestion"]:focus-visible {
+[data-part="send-button"]:focus-visible {
   outline: 2px solid #ff9a72;
   outline-offset: 2px;
 }
@@ -186,48 +185,6 @@ body {
   width: 16px;
   height: 16px;
   stroke-width: 2.5;
-}
-
-[data-part="suggestions"] {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px;
-}
-
-[data-part="suggestion"] {
-  display: inline-flex;
-  height: auto;
-  min-height: 27px;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 1px solid #3b3a37;
-  border-radius: 999px;
-  background: #3b3a37;
-  color: #b8b7b1;
-  cursor: pointer;
-  font: inherit;
-  font-size: 10px;
-  line-height: 1;
-  white-space: nowrap;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-[data-part="suggestion"]:hover {
-  border-color: #66615b;
-  background: #343330;
-  color: #f4f3f0;
-}
-
-[data-part="suggestion"] svg {
-  width: 14px;
-  height: 14px;
-  color: #aaa9a4;
 }
 
 @media (max-width: 480px) {
@@ -247,16 +204,5 @@ body {
   [data-part="send-button"] {
     width: 28px;
     height: 28px;
-  }
-
-  [data-part="suggestions"] {
-    gap: 7px;
-  }
-
-  [data-part="suggestion"] {
-    min-height: 27px;
-    gap: 6px;
-    padding: 0 10px;
-    font-size: 10px;
   }
 }

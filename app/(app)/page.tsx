@@ -8,9 +8,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Button } from "@/components/ui/button"
 import { ChatComposer } from "@/components/chat-composer"
-import { gameSuggestions } from "@/lib/games/suggestions"
 
 export default function Page() {
   return (
@@ -26,21 +24,8 @@ export default function Page() {
             your own words. If you can describe it, you can play it.
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent className="gap-6">
+        <EmptyContent>
           <ChatComposer />
-          <div data-part="suggestions">
-            {gameSuggestions.map(({ icon: Icon, label }) => (
-              <Button
-                key={label}
-                type="button"
-                variant="secondary"
-                data-part="suggestion"
-              >
-                <Icon />
-                {label}
-              </Button>
-            ))}
-          </div>
         </EmptyContent>
       </Empty>
     </main>

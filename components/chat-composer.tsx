@@ -16,16 +16,43 @@ import {
 import { Button } from "@/components/ui/button"
 import { createGame } from "@/lib/games/actions"
 
-export function ChatComposer() {
+type ChatComposerProps = {
+  onSendMessage?: (message: string) => void
+  disabled?: boolean
+}
+
+export function ChatComposer({
+  onSendMessage,
+  disabled = false,
+}: ChatComposerProps) {
   return (
     <div className="w-full" data-part="chat-composer">
-      <form action={createGame}>
+      <form
+        action={onSendMessage ? undefined : createGame}
+        onSubmit={
+          onSendMessage
+            ? (event) => {
+                event.preventDefault()
+                const form = event.currentTarget
+                const title = new FormData(form).get("title")
+
+                if (typeof title !== "string" || !title.trim()) {
+                  return
+                }
+
+                onSendMessage(title.trim())
+                form.reset()
+              }
+            : undefined
+        }
+      >
         <InputGroup data-part="prompt-box">
           <InputGroupTextarea
             name="title"
             placeholder="Describe the game you want to build..."
             required
             rows={1}
+            disabled={disabled}
           />
           <InputGroupAddon align="block-end" data-part="prompt-controls">
             <DropdownMenu>
@@ -49,6 +76,7 @@ export function ChatComposer() {
               size="icon-lg"
               aria-label="Build game"
               data-part="send-button"
+              disabled={disabled}
             >
               <ArrowUpIcon />
             </Button>
