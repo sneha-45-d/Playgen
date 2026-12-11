@@ -14,15 +14,14 @@ npm run db:push
 
 Import `db` from `lib/db` only in server-side code.
 
-## Local AI
+## Gemini API
 
-Chat uses a local Ollama model and does not require an AI provider API key.
-Install [Ollama](https://ollama.com/download), then download the default model:
+Chat uses the Gemini API. Create a key in
+[Google AI Studio](https://aistudio.google.com/apikey) and add it to `.env.local`:
 
-```bash
-ollama pull qwen3:4b
+```env
+GOOGLE_GENERATIVE_AI_API_KEY=your-key-here
 ```
 
-Keep Ollama running while using Playgen. The default endpoint is
-`http://localhost:11434/v1`; override it with `OLLAMA_BASE_URL` if needed.
-Set `OLLAMA_MODEL` to use a different model already installed in Ollama.
+`GEMINI_API_KEY` is also supported. The default model is `gemini-4-argon`;
+override it with `GOOGLE_GENERATIVE_AI_MODEL` if needed.
