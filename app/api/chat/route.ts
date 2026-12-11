@@ -10,7 +10,7 @@ import {
 const maxMessages = 50
 const apiKey =
   process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? process.env.GEMINI_API_KEY
-const modelId = process.env.GOOGLE_GENERATIVE_AI_MODEL ?? "gemini-4-argon"
+const modelId = process.env.GOOGLE_GENERATIVE_AI_MODEL ?? "gemini-3.6-flash"
 const google = createGoogle({ apiKey })
 
 function getStreamErrorMessage(error: unknown) {

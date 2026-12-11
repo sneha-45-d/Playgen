@@ -23,5 +23,5 @@ Chat uses the Gemini API. Create a key in
 GOOGLE_GENERATIVE_AI_API_KEY=your-key-here
 ```
 
-`GEMINI_API_KEY` is also supported. The default model is `gemini-4-argon`;
+`GEMINI_API_KEY` is also supported. The default model is `gemini-3.6-flash`;
 override it with `GOOGLE_GENERATIVE_AI_MODEL` if needed.
