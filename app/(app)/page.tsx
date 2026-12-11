@@ -2,11 +2,13 @@ import Image from "next/image"
 
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { ChatComposer } from "@/components/chat-composer"
 
 export default function Page() {
   return (
@@ -22,6 +24,9 @@ export default function Page() {
             your own words. If you can describe it, you can play it.
           </EmptyDescription>
         </EmptyHeader>
+        <EmptyContent>
+          <ChatComposer />
+        </EmptyContent>
       </Empty>
     </main>
   )

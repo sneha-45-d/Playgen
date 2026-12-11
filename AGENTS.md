@@ -7,3 +7,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Database schema changes
+
+- This project is in development and does not require backward-compatible database migrations.
+- Do not use `drizzle-kit generate` or `drizzle-kit migrate`, and do not create migration files. Use `npm run db:push` (`drizzle-kit push`) to sync `lib/db/schema.ts` directly to Neon.
+- Review the proposed schema changes before applying them. Never use `--force` to accept data-loss changes.
