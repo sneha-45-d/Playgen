@@ -1,7 +1,4 @@
-import { UserButton } from "@clerk/nextjs"
-import { auth } from "@clerk/nextjs/server"
 import Image from "next/image"
-import { OrganizationSwitcher } from  "@clerk/nextjs"
 
 import {
   Empty,
@@ -11,9 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 
-export default async function Page() {
-  await auth.protect()
-
+export default function Page() {
   return (
     <main data-page="playgen">
       <Empty data-part="playgen-content">
@@ -28,8 +23,6 @@ export default async function Page() {
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
-      <UserButton />
-      <OrganizationSwitcher />
     </main>
   )
 }

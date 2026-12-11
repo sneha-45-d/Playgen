@@ -1,6 +1,6 @@
 import { ClerkProvider } from "@clerk/nextjs"
 import { shadcn } from "@clerk/ui/themes"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Fraunces, Geist, Geist_Mono } from "next/font/google"
 import type { Metadata } from "next"
 
 import "./globals.css"
@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
+
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-logo" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -36,6 +38,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(
         "antialiased",
+        fraunces.variable,
         fontMono.variable,
         "font-sans",
         geist.variable
