@@ -1,6 +1,8 @@
 "use client"
 
 import { useChat } from "@ai-sdk/react"
+import { DefaultChatTransport, type UIMessage } from "ai"
+import { useEffect, useMemo, useRef } from "react"
 
 import { ChatComposer } from "@/components/chat-composer"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
@@ -28,13 +30,52 @@ function getErrorMessage(error: Error) {
 export function ChatThread({
   gameId,
   gameTitle,
+  initialMessages,
 }: {
   gameId: string
   gameTitle: string
+  initialMessages: UIMessage[]
 }) {
+  const submittedInitialPrompts = useRef(new Set<string>())
+  const transport = useMemo(
+    () => new DefaultChatTransport({ body: { gameId } }),
+    [gameId]
+  )
   const { messages, sendMessage, status, error } = useChat({
     id: gameId,
+    messages: initialMessages,
+    transport,
   })
+
+  const initialPrompt = messages.find(
+    (message) =>
+      message.role === "user" &&
+      typeof message.metadata === "object" &&
+      message.metadata !== null &&
+      "autoSend" in message.metadata &&
+      message.metadata.autoSend === true
+  )
+  const initialPromptText = initialPrompt?.parts.find(
+    (part) => part.type === "text"
+  )
+
+  useEffect(() => {
+    if (
+      !initialPrompt ||
+      !initialPromptText ||
+      initialPromptText.type !== "text" ||
+      submittedInitialPrompts.current.has(initialPrompt.id)
+    ) {
+      return
+    }
+
+    submittedInitialPrompts.current.add(initialPrompt.id)
+    void sendMessage({
+      text: initialPromptText.text,
+      messageId: initialPrompt.id,
+    })
+  }, [initialPrompt, initialPromptText, sendMessage])
+
   const isBusy = status === "submitted" || status === "streaming"
 
   return (

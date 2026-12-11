@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server"
 import { createGoogle } from "@ai-sdk/google"
+import { and, eq } from "drizzle-orm"
 import {
   APICallError,
   convertToModelMessages,
@@ -7,7 +8,9 @@ import {
   streamText,
 } from "ai"
 
-const maxMessages = 50
+import { db } from "@/lib/db"
+import { games } from "@/lib/db/schema"
+
 const apiKey =
   process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? process.env.GEMINI_API_KEY
 const modelId = process.env.GOOGLE_GENERATIVE_AI_MODEL ?? "gemini-3.6-flash"
@@ -36,12 +39,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function POST(request: Request) {
-  const { isAuthenticated } = await auth()
-  if (!isAuthenticated) {
+  const { userId, orgId } = await auth()
+  if (!userId) {
     return Response.json({ error: "Unauthorized." }, { status: 401 })
   }
 
-  await auth.protect()
+  if (!orgId) {
+    return Response.json(
+      { error: "Select an organization before chatting." },
+      { status: 403 }
+    )
+  }
 
   let body: unknown
 
@@ -54,17 +62,32 @@ export async function POST(request: Request) {
     )
   }
 
-  if (!isRecord(body) || !Array.isArray(body.messages)) {
+  if (
+    !isRecord(body) ||
+    typeof body.gameId !== "string" ||
+    !Array.isArray(body.messages)
+  ) {
     return Response.json(
-      { error: "Request body must include a messages array." },
+      { error: "Request body must include a gameId and messages array." },
       { status: 400 }
     )
   }
 
+  const gameId = body.gameId
+  const [game] = await db
+    .select({ id: games.id })
+    .from(games)
+    .where(and(eq(games.id, gameId), eq(games.orgId, orgId)))
+    .limit(1)
+
+  if (!game) {
+    return Response.json({ error: "Game not found." }, { status: 404 })
+  }
+
   const inputMessages: unknown[] = body.messages
-  if (inputMessages.length === 0 || inputMessages.length > maxMessages) {
+  if (inputMessages.length === 0) {
     return Response.json(
-      { error: "Messages must contain 1 to 50 items." },
+      { error: "Messages must contain at least one item." },
       { status: 400 }
     )
   }
@@ -114,5 +137,30 @@ export async function POST(request: Request) {
 
   return result.toUIMessageStreamResponse({
     onError: getStreamErrorMessage,
+    originalMessages: messages,
+    onEnd: async ({ messages: fullThread }) => {
+      const persistedThread = fullThread.map((message) => {
+        if (
+          message.role !== "user" ||
+          !isRecord(message.metadata) ||
+          message.metadata.autoSend !== true
+        ) {
+          return message
+        }
+
+        const messageWithoutAutoSendMarker = { ...message }
+        delete messageWithoutAutoSendMarker.metadata
+        return messageWithoutAutoSendMarker
+      })
+      const [savedGame] = await db
+        .update(games)
+        .set({ messages: persistedThread })
+        .where(and(eq(games.id, gameId), eq(games.orgId, orgId)))
+        .returning({ id: games.id })
+
+      if (!savedGame) {
+        throw new Error("Game not found in the active organization.")
+      }
+    },
   })
 }

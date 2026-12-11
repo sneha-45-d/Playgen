@@ -14,5 +14,11 @@ export default async function GamePage({
     notFound()
   }
 
-  return <ChatThread gameId={game.id} gameTitle={game.title} />
+  return (
+    <ChatThread
+      gameId={game.id}
+      gameTitle={game.title}
+      initialMessages={game.messages}
+    />
+  )
 }
