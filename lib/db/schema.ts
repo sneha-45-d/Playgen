@@ -8,6 +8,7 @@ export const games = pgTable(
       .$defaultFn(() => randomUUID())
       .primaryKey(),
     userId: text("user_id").notNull(),
+    orgId: text("org_id").notNull(),
     title: text("title").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -19,6 +20,7 @@ export const games = pgTable(
   },
   (table) => [
     index("games_user_created_at_idx").on(table.userId, table.createdAt),
+    index("games_org_created_at_idx").on(table.orgId, table.createdAt),
   ]
 )
 
