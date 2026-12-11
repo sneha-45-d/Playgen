@@ -1,6 +1,7 @@
 import "server-only"
 
 import { schema } from "./schema"
+import { normalizePostgresConnectionString } from "./connection-string"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 
@@ -14,7 +15,11 @@ const globalForDb = globalThis as typeof globalThis & {
   pgPool?: Pool
 }
 
-const pool = globalForDb.pgPool ?? new Pool({ connectionString })
+const pool =
+  globalForDb.pgPool ??
+  new Pool({
+    connectionString: normalizePostgresConnectionString(connectionString),
+  })
 
 if (process.env.NODE_ENV !== "production") {
   globalForDb.pgPool = pool

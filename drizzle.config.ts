@@ -1,5 +1,6 @@
 import { loadEnvConfig } from "@next/env"
 import { defineConfig } from "drizzle-kit"
+import { normalizePostgresConnectionString } from "./lib/db/connection-string"
 
 loadEnvConfig(process.cwd())
 
@@ -16,6 +17,6 @@ export default defineConfig({
   dialect: "postgresql",
   schemaFilter: ["public"],
   dbCredentials: {
-    url: connectionString,
+    url: normalizePostgresConnectionString(connectionString),
   },
 })
