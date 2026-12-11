@@ -1,6 +1,8 @@
 "use client"
 
+import { useAuth } from "@clerk/nextjs"
 import { ArrowUpIcon, ChevronDownIcon, GripIcon } from "lucide-react"
+import Link from "next/link"
 
 import {
   DropdownMenu,
@@ -25,8 +27,25 @@ export function ChatComposer({
   onSendMessage,
   disabled = false,
 }: ChatComposerProps) {
+  const { isLoaded, isSignedIn, orgId } = useAuth()
+  const homeComposerDisabled =
+    !onSendMessage && (!isLoaded || !isSignedIn || !orgId)
+
   return (
     <div className="w-full" data-part="chat-composer">
+      {!onSendMessage && isLoaded && !isSignedIn && (
+        <p role="status" className="text-muted-foreground mb-2 text-sm">
+          Sign in to start a game.{" "}
+          <Link href="/sign-in" className="text-foreground underline">
+            Sign in
+          </Link>
+        </p>
+      )}
+      {!onSendMessage && isLoaded && isSignedIn && !orgId && (
+        <p role="status" className="text-muted-foreground mb-2 text-sm">
+          Select an organization from your account menu to start a game.
+        </p>
+      )}
       <form
         action={onSendMessage ? undefined : createGame}
         onSubmit={
@@ -52,7 +71,7 @@ export function ChatComposer({
             placeholder="Describe the game you want to build..."
             required
             rows={1}
-            disabled={disabled}
+            disabled={disabled || homeComposerDisabled}
           />
           <InputGroupAddon align="block-end" data-part="prompt-controls">
             <DropdownMenu>
@@ -76,7 +95,7 @@ export function ChatComposer({
               size="icon-lg"
               aria-label="Build game"
               data-part="send-button"
-              disabled={disabled}
+              disabled={disabled || homeComposerDisabled}
             >
               <ArrowUpIcon />
             </Button>

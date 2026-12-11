@@ -47,7 +47,10 @@ export function AppSidebar({ games }: AppSidebarProps) {
               {games.map((game) => (
                 <SidebarMenuItem key={game.id}>
                   <SidebarMenuButton
-                    render={<Link href={`/games/${game.id}`} />}
+                    tooltip={game.title}
+                    render={
+                      <Link href={`/games/${game.id}`} title={game.title} />
+                    }
                   >
                     <MessageSquare />
                     <span>{game.title}</span>

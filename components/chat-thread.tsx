@@ -77,6 +77,14 @@ export function ChatThread({
   }, [initialPrompt, initialPromptText, sendMessage])
 
   const isBusy = status === "submitted" || status === "streaming"
+  const lastMessage = messages.at(-1)
+  const isWaitingForAssistant =
+    isBusy &&
+    (lastMessage?.role === "user" ||
+      (lastMessage?.role === "assistant" &&
+        !lastMessage.parts.some(
+          (part) => part.type === "text" && part.text.length > 0
+        )))
 
   return (
     <main className="flex min-h-svh flex-col">
@@ -114,6 +122,18 @@ export function ChatThread({
               </div>
             )
           })}
+          {isWaitingForAssistant && (
+            <div className="flex items-start gap-3">
+              <Avatar size="sm">
+                <AvatarImage src="/logo.svg" alt="Playgen" />
+              </Avatar>
+              <Bubble align="start" variant="ghost">
+                <BubbleContent>
+                  <span role="status">Thinking...</span>
+                </BubbleContent>
+              </Bubble>
+            </div>
+          )}
         </BubbleGroup>
         {error && (
           <p role="alert" className="text-destructive text-sm">
