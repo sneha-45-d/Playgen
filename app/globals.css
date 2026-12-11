@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+body {
+  background: #242423;
+  color: #f4f3f0;
+}
+
+[data-page="playgen"] {
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+[data-slot="empty"][data-part="playgen-content"] {
+  flex: 0 1 390px;
+  width: min(100%, 390px);
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #f4f3f0;
+}
+
+[data-slot="empty-header"] {
+  max-width: 100%;
+  gap: 0;
+}
+
+[data-slot="empty-icon"][data-part="brand"] {
+  width: 28px;
+  height: 28px;
+  margin: 0 0 12px;
+}
+
+[data-part="brand"] img {
+  width: 100%;
+  height: 100%;
+}
+
+[data-slot="empty-title"] {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+[data-slot="empty-description"] {
+  max-width: 300px;
+  margin-top: 5px;
+  color: #aaa9a4;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+[data-slot="empty-content"] {
+  width: 100%;
+  max-width: none;
+  gap: 0;
+  margin-top: 12px;
+}
+
+[data-part="prompt-box"] {
+  padding: 7px 8px;
+  border: 1px solid #3b3a37;
+  border-radius: 7px;
+  background: #2b2a28;
+  text-align: left;
+  transition: border-color 150ms ease;
+}
+
+[data-part="prompt-box"]:focus-within {
+  border-color: #68645e;
+}
+
+[data-part="prompt-box"] textarea {
+  display: block;
+  width: 100%;
+  min-height: 20px;
+  padding: 0;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f4f3f0;
+  font: inherit;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+[data-part="prompt-box"] textarea::placeholder {
+  color: #85847f;
+  opacity: 1;
+}
+
+[data-part="prompt-controls"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+[data-part="model-select"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #aaa9a4;
+  font-size: 9px;
+}
+
+[data-part="model-select"] svg:first-child {
+  width: 10px;
+  height: 10px;
+}
+
+[data-part="model-select"] svg:last-child {
+  position: absolute;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+[data-part="model-select"] select {
+  padding-right: 14px;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+[data-part="model-select"] option {
+  background: #2b2a28;
+}
+
+[data-part="prompt-controls"] button {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f47748;
+  color: white;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+[data-part="prompt-controls"] button:hover {
+  background: #ff8b5e;
+}
+
+[data-part="prompt-controls"] button:focus-visible,
+[data-part="suggestion"]:focus-visible {
+  outline: 2px solid #ff9a72;
+  outline-offset: 2px;
+}
+
+[data-part="prompt-controls"] button svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.5;
+}
+
+[data-part="message"] {
+  margin: 7px 0 0;
+  color: #c2c0ba;
+  font-size: 11px;
+}
+
+[data-part="suggestions"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 11px;
+}
+
+[data-part="suggestion"] {
+  display: inline-flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid #3b3a37;
+  border-radius: 999px;
+  background: #2b2a28;
+  color: #b8b7b1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+[data-part="suggestion"]:hover {
+  border-color: #66615b;
+  background: #343330;
+  color: #f4f3f0;
+}
+
+[data-part="suggestion"] svg {
+  width: 9px;
+  height: 9px;
+  color: #aaa9a4;
+}
+
+@media (max-width: 480px) {
+  [data-page="playgen"] {
+    padding: 20px;
+  }
+}
