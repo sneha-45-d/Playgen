@@ -77,7 +77,6 @@ body {
 [data-slot="empty-content"] {
   width: 100%;
   max-width: none;
-  gap: 0;
   margin-top: 12px;
 }
 
@@ -191,10 +190,10 @@ body {
 
 [data-part="suggestions"] {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   justify-content: center;
   gap: 7px;
-  margin-top: 14px;
 }
 
 [data-part="suggestion"] {
@@ -252,7 +251,6 @@ body {
 
   [data-part="suggestions"] {
     gap: 7px;
-    margin-top: 14px;
   }
 
   [data-part="suggestion"] {
