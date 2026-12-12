@@ -16,9 +16,11 @@ export default async function GamePage({
 
   return (
     <ChatThread
+      key={game.id}
       gameId={game.id}
+      orgId={game.orgId}
       gameTitle={game.title}
-      initialMessages={game.messages}
+      initialSession={game.initialSession}
     />
   )
 }

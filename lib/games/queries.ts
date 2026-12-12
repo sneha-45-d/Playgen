@@ -1,6 +1,7 @@
 import "server-only"
 
 import { auth } from "@clerk/nextjs/server"
+import { auth as triggerAuth } from "@trigger.dev/sdk"
 import { and, desc, eq } from "drizzle-orm"
 
 import { db } from "@/lib/db"
@@ -16,14 +17,37 @@ export async function getGame(id: string) {
   const [game] = await db
     .select({
       id: games.id,
+      orgId: games.orgId,
       title: games.title,
-      messages: games.messages,
+      chatState: games.chatState,
     })
     .from(games)
     .where(and(eq(games.id, id), eq(games.orgId, orgId)))
     .limit(1)
 
-  return game
+  if (!game) {
+    return undefined
+  }
+
+  const initialSession = game.chatState?.sessionStarted
+    ? {
+        publicAccessToken: await triggerAuth.createPublicToken({
+          scopes: {
+            read: { sessions: game.id },
+            write: { sessions: game.id },
+          },
+          expirationTime: "1h",
+        }),
+        lastEventId: game.chatState.transcript?.cursors?.lastOutEventId,
+      }
+    : undefined
+
+  return {
+    id: game.id,
+    orgId: game.orgId,
+    title: game.title,
+    initialSession,
+  }
 }
 
 export async function listGames() {

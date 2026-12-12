@@ -1,6 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs"
 import { shadcn } from "@clerk/ui/themes"
 import { Fraunces, Geist, Geist_Mono } from "next/font/google"
+import Script from "next/script"
 import type { Metadata } from "next"
 
 import "./globals.css"
@@ -45,6 +46,26 @@ export default function RootLayout({
       )}
     >
       <body>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`(() => {
+            const root = document.documentElement;
+            let theme = "system";
+            try {
+              theme = localStorage.getItem("theme") || "system";
+            } catch {}
+            const resolvedTheme =
+              theme === "system"
+                ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "dark"
+                  : "light"
+                : theme;
+            root.classList.remove("light", "dark");
+            root.classList.add(resolvedTheme);
+            if (resolvedTheme === "light" || resolvedTheme === "dark") {
+              root.style.colorScheme = resolvedTheme;
+            }
+          })();`}
+        </Script>
         <ClerkProvider appearance={{ theme: shadcn }}>
           <ThemeProvider>{children}</ThemeProvider>
         </ClerkProvider>

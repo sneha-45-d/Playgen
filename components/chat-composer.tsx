@@ -1,8 +1,14 @@
 "use client"
 
 import { useAuth } from "@clerk/nextjs"
-import { ArrowUpIcon, ChevronDownIcon, GripIcon } from "lucide-react"
+import {
+  ArrowUpIcon,
+  ChevronDownIcon,
+  GripIcon,
+  SquareIcon,
+} from "lucide-react"
 import Link from "next/link"
+import { useState } from "react"
 
 import {
   DropdownMenu,
@@ -20,14 +26,24 @@ import { createGame } from "@/lib/games/actions"
 
 type ChatComposerProps = {
   onSendMessage?: (message: string) => void
+  onStopMessage?: () => void
   disabled?: boolean
+  isSubmitting?: boolean
+  canSendWhileSubmitting?: boolean
 }
 
 export function ChatComposer({
   onSendMessage,
+  onStopMessage,
   disabled = false,
+  isSubmitting = false,
+  canSendWhileSubmitting = true,
 }: ChatComposerProps) {
+  const [message, setMessage] = useState("")
   const { isLoaded, isSignedIn, orgId } = useAuth()
+  const hasMessage = message.trim().length > 0
+  const canSend = !isSubmitting || canSendWhileSubmitting
+  const canStop = isSubmitting && !hasMessage && onStopMessage !== undefined
   const homeComposerDisabled =
     !onSendMessage && (!isLoaded || !isSignedIn || !orgId)
 
@@ -52,6 +68,10 @@ export function ChatComposer({
           onSendMessage
             ? (event) => {
                 event.preventDefault()
+                if (!canSend) {
+                  return
+                }
+
                 const form = event.currentTarget
                 const title = new FormData(form).get("title")
 
@@ -60,7 +80,7 @@ export function ChatComposer({
                 }
 
                 onSendMessage(title.trim())
-                form.reset()
+                setMessage("")
               }
             : undefined
         }
@@ -71,6 +91,8 @@ export function ChatComposer({
             placeholder="Describe the game you want to build..."
             required
             rows={1}
+            value={message}
+            onChange={(event) => setMessage(event.currentTarget.value)}
             disabled={disabled || homeComposerDisabled}
           />
           <InputGroupAddon align="block-end" data-part="prompt-controls">
@@ -91,13 +113,27 @@ export function ChatComposer({
               </DropdownMenuContent>
             </DropdownMenu>
             <Button
-              type="submit"
+              type={canStop ? "button" : "submit"}
               size="icon-lg"
-              aria-label="Build game"
+              aria-label={
+                canStop
+                  ? "Stop generating"
+                  : isSubmitting
+                    ? "Send follow-up"
+                    : onSendMessage
+                      ? "Send message"
+                      : "Build game"
+              }
               data-part="send-button"
-              disabled={disabled || homeComposerDisabled}
+              disabled={
+                disabled ||
+                homeComposerDisabled ||
+                (isSubmitting && !hasMessage && !onStopMessage) ||
+                (hasMessage && !canSend)
+              }
+              onClick={canStop ? onStopMessage : undefined}
             >
-              <ArrowUpIcon />
+              {canStop ? <SquareIcon /> : <ArrowUpIcon />}
             </Button>
           </InputGroupAddon>
         </InputGroup>

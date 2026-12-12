@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "daytona": {
+      "commit": "bb89d79f887abee9545fd7bbad0f8253bad77734",
+      "computedHash": "5b93ecc8b27a53d53ae4e12eb4c0b58683b2e376e984ada1c3bcaa8ba0dfa07b",
+      "skillPath": "skills/daytona/SKILL.md",
+      "source": "daytona/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,51 +1,144 @@
 "use client"
 
 import { useChat } from "@ai-sdk/react"
-import { DefaultChatTransport, type UIMessage } from "ai"
-import { useEffect, useMemo, useRef } from "react"
+import type { UIMessage } from "ai"
+import {
+  useLoadTranscript,
+  usePendingMessages,
+  useTriggerChatTransport,
+} from "@trigger.dev/sdk/chat/react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { ChatComposer } from "@/components/chat-composer"
 import { Avatar, AvatarImage } from "@/components/ui/avatar"
 import { Bubble, BubbleContent, BubbleGroup } from "@/components/ui/bubble"
+import {
+  loadGameTranscript,
+  mintGameChatAccessToken,
+  startGameChatSession,
+} from "@/lib/games/actions"
+import type { gameChat } from "@/trigger/game-chat"
 
-function getErrorMessage(error: Error) {
-  try {
-    const response = JSON.parse(error.message)
+type InitialChatSession = {
+  publicAccessToken: string
+  lastEventId?: string
+}
 
-    if (
-      typeof response === "object" &&
-      response !== null &&
-      "error" in response &&
-      typeof response.error === "string"
-    ) {
-      return response.error
-    }
-  } catch {
+function getChatErrorMessage(error: Error) {
+  const safePrefixes = [
+    "A game ID is required.",
+    "Game not found in the active organization.",
+    "Google rejected the Gemini API key.",
+    "Select an organization before chatting.",
+    "Set GOOGLE_GENERATIVE_AI_API_KEY or GEMINI_API_KEY",
+    "The Gemini API could not complete the request.",
+    "The Gemini API quota or rate limit was reached.",
+    "The Gemini model",
+    "You must be signed in to access this game.",
+  ]
+
+  if (safePrefixes.some((prefix) => error.message.startsWith(prefix))) {
     return error.message
   }
 
-  return error.message
+  return "Unable to send your message. Check that the Trigger.dev worker is running, then try again."
 }
 
 export function ChatThread({
   gameId,
+  orgId,
+  gameTitle,
+  initialSession,
+}: {
+  gameId: string
+  orgId: string
+  gameTitle: string
+  initialSession?: InitialChatSession
+}) {
+  const transport = useTriggerChatTransport<typeof gameChat>({
+    task: "game-chat",
+    accessToken: ({ chatId }) => mintGameChatAccessToken(chatId),
+    startSession: ({ chatId }) => startGameChatSession(chatId),
+    clientData: { orgId },
+    sessions: initialSession ? { [gameId]: initialSession } : undefined,
+  })
+  const {
+    messages: initialMessages,
+    isLoading,
+    error: transcriptError,
+  } = useLoadTranscript<UIMessage>(gameId, loadGameTranscript, { transport })
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-svh items-center justify-center">
+        <p role="status" className="text-muted-foreground text-sm">
+          Loading conversation...
+        </p>
+      </main>
+    )
+  }
+
+  if (transcriptError) {
+    return (
+      <main className="flex min-h-svh items-center justify-center px-6">
+        <p role="alert" className="text-destructive text-sm">
+          Unable to load this conversation. Refresh and try again.
+        </p>
+      </main>
+    )
+  }
+
+  return (
+    <LoadedChatThread
+      key={gameId}
+      gameId={gameId}
+      gameTitle={gameTitle}
+      initialMessages={initialMessages}
+      resume={Boolean(initialSession) && initialMessages.length > 0}
+      transport={transport}
+    />
+  )
+}
+
+function LoadedChatThread({
+  gameId,
   gameTitle,
   initialMessages,
+  resume,
+  transport,
 }: {
   gameId: string
   gameTitle: string
   initialMessages: UIMessage[]
+  resume: boolean
+  transport: ReturnType<typeof useTriggerChatTransport<typeof gameChat>>
 }) {
   const submittedInitialPrompts = useRef(new Set<string>())
-  const transport = useMemo(
-    () => new DefaultChatTransport({ body: { gameId } }),
-    [gameId]
-  )
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, setMessages, sendMessage, stop, status, error } = useChat({
     id: gameId,
     messages: initialMessages,
     transport,
+    resume,
   })
+  const pending = usePendingMessages({
+    transport,
+    chatId: gameId,
+    status,
+    messages,
+    setMessages,
+    sendMessage,
+  })
+  const [stopError, setStopError] = useState<string>()
+
+  const stopGeneration = useCallback(() => {
+    stop()
+    setStopError(undefined)
+    void transport.stopGeneration(gameId).catch(() => {
+      setStopError(
+        "Unable to stop generation on the server. It may still be running."
+      )
+    })
+  }, [gameId, stop, transport])
 
   const initialPrompt = messages.find(
     (message) =>
@@ -122,6 +215,21 @@ export function ChatThread({
               </div>
             )
           })}
+          {pending.pending.map((message) => (
+            <div
+              key={message.id}
+              className="flex items-start justify-end gap-3"
+            >
+              <Bubble align="end" variant="secondary">
+                <BubbleContent>
+                  {message.text}
+                  <span className="text-muted-foreground mt-1 block text-xs">
+                    Queued for the next response
+                  </span>
+                </BubbleContent>
+              </Bubble>
+            </div>
+          ))}
           {isWaitingForAssistant && (
             <div className="flex items-start gap-3">
               <Avatar size="sm">
@@ -137,17 +245,22 @@ export function ChatThread({
         </BubbleGroup>
         {error && (
           <p role="alert" className="text-destructive text-sm">
-            {getErrorMessage(error)}
+            {getChatErrorMessage(error)}
+          </p>
+        )}
+        {stopError && (
+          <p role="alert" className="text-destructive text-sm">
+            {stopError}
           </p>
         )}
       </div>
       <footer className="bg-background/95 sticky bottom-0 z-10 border-t px-6 py-4 backdrop-blur">
         <div className="mx-auto w-full max-w-3xl">
           <ChatComposer
-            disabled={isBusy}
-            onSendMessage={(text) => {
-              void sendMessage({ text })
-            }}
+            isSubmitting={isBusy}
+            canSendWhileSubmitting={status === "streaming"}
+            onStopMessage={stopGeneration}
+            onSendMessage={(text) => pending.steer(text)}
           />
         </div>
       </footer>
